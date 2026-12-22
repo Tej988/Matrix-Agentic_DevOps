@@ -1,0 +1,222 @@
+# GCP service catalog. Same shape as azure_stencils.yaml. The drawio shape
+# field falls back to the closest Azure mscae stencil; pure-GCP diagrams
+# render with our React node icons (real GCP SVGs in ui/public/gcp-icons/).
+
+services:
+  # ─── Compute ────────────────────────────────────────────────────────
+  compute_engine:
+    display: "Compute Engine"
+    aliases: ["gce", "compute engine"]
+    shape: "shape=mscae/Virtual Machine"
+    kind: compute
+    default_subnet_purpose: app
+
+  cloud_run:
+    display: "Cloud Run"
+    aliases: ["cloud run"]
+    shape: "shape=mscae/Container Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  gke:
+    display: "Google Kubernetes Engine"
+    aliases: ["gke"]
+    shape: "shape=mscae/Kubernetes Services"
+    kind: compute
+    default_subnet_purpose: app
+
+  cloud_functions:
+    display: "Cloud Functions"
+    aliases: ["cloud functions"]
+    shape: "shape=mscae/Function Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  app_engine:
+    display: "App Engine"
+    aliases: ["app engine"]
+    shape: "shape=mscae/App Service"
+    kind: compute
+    default_subnet_purpose: app
+
+  # ─── Storage ────────────────────────────────────────────────────────
+  cloud_storage:
+    display: "Cloud Storage"
+    aliases: ["gcs", "cloud storage"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  # ─── Data ───────────────────────────────────────────────────────────
+  cloud_sql:
+    display: "Cloud SQL"
+    aliases: ["cloud sql"]
+    shape: "shape=mscae/SQL Database"
+    kind: data
+    default_subnet_purpose: data
+
+  firestore:
+    display: "Firestore"
+    aliases: ["firestore"]
+    shape: "shape=mscae/Azure Cosmos DB"
+    kind: data
+    default_subnet_purpose: data
+
+  bigtable:
+    display: "Bigtable"
+    aliases: ["bigtable"]
+    shape: "shape=mscae/Azure Cosmos DB"
+    kind: data
+    default_subnet_purpose: data
+
+  bigquery:
+    display: "BigQuery"
+    aliases: ["bigquery"]
+    shape: "shape=mscae/Azure Synapse Analytics"
+    kind: data
+    default_subnet_purpose: data
+
+  spanner:
+    display: "Cloud Spanner"
+    aliases: ["spanner"]
+    shape: "shape=mscae/SQL Database"
+    kind: data
+    default_subnet_purpose: data
+
+  memorystore:
+    display: "Memorystore"
+    aliases: ["memorystore"]
+    shape: "shape=mscae/Cache Redis"
+    kind: data
+    default_subnet_purpose: data
+
+  # ─── Network ────────────────────────────────────────────────────────
+  gcp_vpc:
+    display: "VPC Network"
+    aliases: ["gcp vpc", "vpc network"]
+    shape: "shape=mscae/DNS Zones"
+    kind: network
+    default_subnet_purpose: shared
+
+  cloud_load_balancing:
+    display: "Cloud Load Balancing"
+    aliases: ["cloud load balancer", "glb"]
+    shape: "shape=mscae/Load Balancers"
+    kind: network
+    default_subnet_purpose: app
+
+  cloud_cdn:
+    display: "Cloud CDN"
+    aliases: ["cloud cdn"]
+    shape: "shape=mscae/Front Doors"
+    kind: network
+    default_subnet_purpose: shared
+
+  cloud_dns:
+    display: "Cloud DNS"
+    aliases: ["cloud dns"]
+    shape: "shape=mscae/DNS Zones"
+    kind: network
+    default_subnet_purpose: shared
+
+  cloud_interconnect:
+    display: "Cloud Interconnect"
+    aliases: ["interconnect"]
+    shape: "shape=mscae/ExpressRoute Circuits"
+    kind: network
+    default_subnet_purpose: gateway
+
+  cloud_vpn:
+    display: "Cloud VPN"
+    aliases: ["cloud vpn"]
+    shape: "shape=mscae/Virtual Network Gateways"
+    kind: network
+    default_subnet_purpose: gateway
+
+  # ─── Security ───────────────────────────────────────────────────────
+  cloud_iam:
+    display: "Cloud IAM"
+    aliases: ["gcp iam"]
+    shape: "shape=mscae/Microsoft Defender for Cloud"
+    kind: security
+    default_subnet_purpose: shared
+
+  cloud_kms:
+    display: "Cloud KMS"
+    aliases: ["gcp kms"]
+    shape: "shape=mscae/Key Vaults"
+    kind: security
+    default_subnet_purpose: shared
+
+  secret_manager:
+    display: "Secret Manager"
+    aliases: ["gcp secret manager"]
+    shape: "shape=mscae/Key Vaults"
+    kind: security
+    default_subnet_purpose: shared
+
+  # ─── AI / ML ────────────────────────────────────────────────────────
+  vertex_ai:
+    display: "Vertex AI"
+    aliases: ["vertex ai", "vertex"]
+    shape: "shape=mscae/Machine Learning"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  gemini:
+    display: "Gemini"
+    aliases: ["gemini"]
+    shape: "shape=mscae/Cognitive Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  vision_ai:
+    display: "Vision AI"
+    aliases: ["vision ai", "cloud vision"]
+    shape: "shape=mscae/Cognitive Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  # ─── Integration / Data pipelines ───────────────────────────────────
+  pub_sub:
+    display: "Pub/Sub"
+    aliases: ["pubsub", "pub sub"]
+    shape: "shape=mscae/Event Hubs"
+    kind: integration
+    default_subnet_purpose: app
+
+  dataflow:
+    display: "Dataflow"
+    aliases: ["dataflow"]
+    shape: "shape=mscae/Azure Data Factory"
+    kind: integration
+    default_subnet_purpose: data
+
+  dataproc:
+    display: "Dataproc"
+    aliases: ["dataproc"]
+    shape: "shape=mscae/Azure Databricks"
+    kind: data
+    default_subnet_purpose: data
+
+  composer:
+    display: "Cloud Composer"
+    aliases: ["composer", "airflow"]
+    shape: "shape=mscae/Azure Data Factory"
+    kind: integration
+    default_subnet_purpose: data
+
+  # ─── Monitoring ─────────────────────────────────────────────────────
+  cloud_monitoring:
+    display: "Cloud Monitoring"
+    aliases: ["gcp monitoring"]
+    shape: "shape=mscae/Monitor"
+    kind: monitoring
+    default_subnet_purpose: shared
+
+  cloud_logging:
+    display: "Cloud Logging"
+    aliases: ["gcp logging"]
+    shape: "shape=mscae/Log Analytics Workspaces"
+    kind: monitoring
+    default_subnet_purpose: shared

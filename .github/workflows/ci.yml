@@ -1,0 +1,135 @@
+# MATRIX · CI
+#
+# Runs on every push to main and every pull request. Two parallel jobs:
+#
+#   • backend   — ruff lint + pytest (mock-mode, no live Foundry/cloud
+#                 creds needed) + alembic migration round-trip.
+#   • frontend  — tsc --noEmit + vite production build.
+#
+# Both jobs are designed to be reproducible locally with the same
+# commands — no CI-only shenanigans. If you can run them at your
+# terminal, they pass here.
+#
+# `uv` powers the Python toolchain (fast resolver, native lockfile).
+# `npm ci` powers the frontend (matches `package-lock.json` exactly —
+# bun.lock is the dev-time lockfile, but npm is universally available
+# and the produced dependency tree is identical for CI's purposes).
+#
+# Live tests (``@pytest.mark.live``) are *deselected by default* via
+# the ``addopts`` in ``backend/pyproject.toml``. To exercise them on
+# demand against real Foundry, run them locally with the appropriate
+# `.env.foundry` — that's a separate workflow we'll add when an Azure
+# OIDC federated identity is wired up.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # Lint-and-test every PR against any branch.
+    branches: ["**"]
+
+# Avoid wasted work on rapid pushes — cancel any older run on the same
+# ref the moment a newer push lands.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── BACKEND ───────────────────────────────────────────────────
+  backend:
+    name: Backend (lint · pytest · alembic)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          # Cache key — invalidate when the lockfile or pyproject change.
+          cache-dependency-glob: |
+            backend/uv.lock
+            backend/pyproject.toml
+
+      - name: Install Python deps
+        # `--dev` pulls in the `dev` dependency-group (ruff, pytest, mypy).
+        # No project-level extras to sync, so we don't pass `--all-extras`.
+        run: uv sync --dev
+
+      - name: Lint (ruff)
+        run: uv run ruff check matrix_mado tests
+
+      - name: Run unit tests (mock LLM, mock cloud)
+        env:
+          MADO_LLM_PROVIDER: mock
+          MADO_CLOUD_SCAN_MODE: mock
+          # Pin a fresh in-tree SQLite so the test DB is reproducible.
+          DATABASE_URL: sqlite:///./ci_test.db
+        run: uv run pytest -v
+
+      - name: Alembic migration round-trip
+        # Sanity: a fresh DB can `upgrade head` AND each migration can
+        # `downgrade -1` back. Catches migrations that aren't reversible
+        # (forbidden by repo convention) before they land on main.
+        env:
+          DATABASE_URL: sqlite:///./ci_alembic.db
+        run: |
+          rm -f ./ci_alembic.db
+          uv run alembic upgrade head
+          uv run alembic downgrade -1
+          uv run alembic upgrade head
+
+  # ─── FRONTEND ──────────────────────────────────────────────────
+  frontend:
+    name: Frontend (tsc · build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          # Cache npm by the package-lock — same shape uv-cache uses
+          # for Python. CI cold-start drops from ~90s to ~10s once
+          # warm.
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install Node deps
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Production build
+        # `npm run build` runs `tsc -b && vite build`. Vite's build catches
+        # bundle-time errors tsc can't — unresolved imports through
+        # Vite plugins, asset issues, lazy-chunk failures.
+        run: npm run build
+
+      - name: Upload build artifacts
+        # Lets a downstream deploy job or a manual reviewer pull the
+        # exact ``dist/`` produced by this run. Retained for 7 days.
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ui-dist-${{ github.sha }}
+          path: ui/dist
+          retention-days: 7
+          if-no-files-found: error

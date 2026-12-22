@@ -1,0 +1,340 @@
+# Canonical Azure stencil catalog.
+#
+# The network agent emits service names (e.g. "Azure Data Factory"); the
+# validator enforces those names map to an entry here, and the drawio emitter
+# uses the matching `shape` so diagrams render with real Azure icons.
+#
+# `aliases` lets the LLM use common variants without us tightening the prompt
+# every time a new variant appears. Names match case-insensitively after
+# whitespace + punctuation collapse.
+#
+# `kind` matches the ServiceKind Literal in schemas.py; it determines the
+# fill color band in the diagram and feeds back into the prompt's catalog
+# table so the LLM knows what bucket each service belongs to.
+#
+# `default_subnet_purpose` is a hint the agent follows when placing a
+# service into a subnet (e.g. data services land in 'data', private
+# endpoints in 'private-endpoint').
+
+services:
+  # ─── Compute ────────────────────────────────────────────────────────
+  app_service:
+    display: "App Service"
+    aliases: ["azure app service", "appservice", "web app", "azure web app"]
+    shape: "shape=mscae/App Service"
+    kind: compute
+    default_subnet_purpose: app
+
+  app_service_environment:
+    display: "App Service Environment"
+    aliases: ["ase", "app service environment v3", "asev3"]
+    shape: "shape=mscae/App Service Environment"
+    kind: compute
+    default_subnet_purpose: app
+
+  aks:
+    display: "Azure Kubernetes Service"
+    aliases: ["aks", "kubernetes service", "kubernetes services", "azure kubernetes"]
+    shape: "shape=mscae/Kubernetes Services"
+    kind: compute
+    default_subnet_purpose: app
+
+  container_apps:
+    display: "Azure Container Apps"
+    aliases: ["container apps", "aca"]
+    shape: "shape=mscae/Container Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  container_instances:
+    display: "Azure Container Instances"
+    aliases: ["aci", "container instances"]
+    shape: "shape=mscae/Container Instances"
+    kind: compute
+    default_subnet_purpose: app
+
+  functions:
+    display: "Azure Functions"
+    aliases: ["functions", "function app", "azure function"]
+    shape: "shape=mscae/Function Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  vm:
+    display: "Virtual Machine"
+    aliases: ["vm", "virtual machines", "azure vm", "compute vm"]
+    shape: "shape=mscae/Virtual Machine"
+    kind: compute
+    default_subnet_purpose: app
+
+  vmss:
+    display: "Virtual Machine Scale Set"
+    aliases: ["vmss", "scale set", "vm scale set"]
+    shape: "shape=mscae/VM Scale Sets"
+    kind: compute
+    default_subnet_purpose: app
+
+  sap_on_azure:
+    display: "SAP on Azure VMs"
+    aliases: ["sap-on-azure", "sap vms", "sap virtual machines"]
+    shape: "shape=mscae/Virtual Machine"
+    kind: compute
+    default_subnet_purpose: app
+
+  # ─── Data ───────────────────────────────────────────────────────────
+  sql_database:
+    display: "Azure SQL Database"
+    aliases: ["sql database", "sqldb", "azure sql"]
+    shape: "shape=mscae/SQL Database"
+    kind: data
+    default_subnet_purpose: data
+
+  sql_managed_instance:
+    display: "SQL Managed Instance"
+    aliases: ["sql mi", "managed instance", "sql managed instance"]
+    shape: "shape=mscae/SQL Managed Instance"
+    kind: data
+    default_subnet_purpose: data
+
+  cosmos_db:
+    display: "Azure Cosmos DB"
+    aliases: ["cosmosdb", "cosmos", "azure cosmos"]
+    shape: "shape=mscae/Azure Cosmos DB"
+    kind: data
+    default_subnet_purpose: data
+
+  postgresql:
+    display: "Azure Database for PostgreSQL"
+    aliases: ["postgres", "postgresql", "azure postgres", "flexible server postgres"]
+    shape: "shape=mscae/Azure Database PostgreSQL Server"
+    kind: data
+    default_subnet_purpose: data
+
+  mysql:
+    display: "Azure Database for MySQL"
+    aliases: ["mysql", "azure mysql", "flexible server mysql"]
+    shape: "shape=mscae/Azure Database MySQL Server"
+    kind: data
+    default_subnet_purpose: data
+
+  databricks:
+    display: "Azure Databricks"
+    aliases: ["databricks", "azure databricks"]
+    shape: "shape=mscae/Azure Databricks"
+    kind: data
+    default_subnet_purpose: data
+
+  synapse:
+    display: "Azure Synapse Analytics"
+    aliases: ["synapse", "azure synapse", "synapse analytics"]
+    shape: "shape=mscae/Azure Synapse Analytics"
+    kind: data
+    default_subnet_purpose: data
+
+  fabric:
+    display: "Microsoft Fabric"
+    aliases: ["fabric", "ms fabric", "microsoft fabric"]
+    shape: "shape=mscae/Azure Synapse Analytics"
+    kind: data
+    default_subnet_purpose: data
+
+  data_factory:
+    display: "Azure Data Factory"
+    aliases: ["adf", "data factory", "azure data factory"]
+    shape: "shape=mscae/Azure Data Factory"
+    kind: integration
+    default_subnet_purpose: data
+
+  event_hubs:
+    display: "Event Hubs"
+    aliases: ["eventhubs", "event hub", "azure event hubs"]
+    shape: "shape=mscae/Event Hubs"
+    kind: integration
+    default_subnet_purpose: data
+
+  service_bus:
+    display: "Service Bus"
+    aliases: ["service bus", "azure service bus", "sb"]
+    shape: "shape=mscae/Service Bus"
+    kind: integration
+    default_subnet_purpose: app
+
+  redis:
+    display: "Azure Cache for Redis"
+    aliases: ["redis", "redis cache", "azure cache for redis"]
+    shape: "shape=mscae/Cache Redis"
+    kind: data
+    default_subnet_purpose: data
+
+  purview:
+    display: "Microsoft Purview"
+    aliases: ["purview", "microsoft purview", "azure purview"]
+    shape: "shape=mscae/Azure Purview"
+    kind: data
+    default_subnet_purpose: data
+
+  # ─── Storage ────────────────────────────────────────────────────────
+  storage_account:
+    display: "Storage Account"
+    aliases: ["storage", "storage account", "blob storage", "azure storage"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  adls_gen2:
+    display: "ADLS Gen2"
+    aliases: ["adls", "adls gen2", "data lake storage", "data lake gen2"]
+    shape: "shape=mscae/Data Lake Storage Gen2"
+    kind: storage
+    default_subnet_purpose: data
+
+  netapp_files:
+    display: "Azure NetApp Files"
+    aliases: ["anf", "netapp files", "azure netapp"]
+    shape: "shape=mscae/Azure NetApp Files"
+    kind: storage
+    default_subnet_purpose: data
+
+  # ─── AI ─────────────────────────────────────────────────────────────
+  azure_openai:
+    display: "Azure OpenAI"
+    aliases: ["azure openai", "openai", "aoai"]
+    shape: "shape=mscae/Cognitive Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  ai_foundry:
+    display: "Azure AI Foundry"
+    aliases: ["ai foundry", "azure ai foundry", "foundry", "ai studio", "azure ai studio"]
+    shape: "shape=mscae/Cognitive Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  ai_search:
+    display: "Azure AI Search"
+    aliases: ["ai search", "azure ai search", "cognitive search", "azure cognitive search"]
+    shape: "shape=mscae/Search Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  azure_ml:
+    display: "Azure Machine Learning"
+    aliases: ["azure ml", "ml workspace", "machine learning"]
+    shape: "shape=mscae/Machine Learning"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  # ─── Security ───────────────────────────────────────────────────────
+  key_vault:
+    display: "Key Vault"
+    aliases: ["keyvault", "kv", "azure key vault"]
+    shape: "shape=mscae/Key Vaults"
+    kind: security
+    default_subnet_purpose: shared
+
+  azure_firewall:
+    display: "Azure Firewall"
+    aliases: ["firewall", "azure firewall", "azfw"]
+    shape: "shape=mscae/Firewalls"
+    kind: security
+    default_subnet_purpose: firewall
+
+  ddos_protection:
+    display: "DDoS Protection"
+    aliases: ["ddos", "ddos standard", "ddos protection plan"]
+    shape: "shape=mscae/DDoS Protection Plans"
+    kind: security
+    default_subnet_purpose: shared
+
+  defender_for_cloud:
+    display: "Defender for Cloud"
+    aliases: ["defender", "defender for cloud", "mdc", "azure security center"]
+    shape: "shape=mscae/Microsoft Defender for Cloud"
+    kind: security
+    default_subnet_purpose: shared
+
+  # ─── Network ────────────────────────────────────────────────────────
+  application_gateway:
+    display: "Application Gateway"
+    aliases: ["app gateway", "appgw", "application gateway", "waf"]
+    shape: "shape=mscae/Application Gateway"
+    kind: network
+    default_subnet_purpose: app
+
+  front_door:
+    display: "Azure Front Door"
+    aliases: ["front door", "afd", "azure front door"]
+    shape: "shape=mscae/Front Doors"
+    kind: network
+    default_subnet_purpose: shared
+
+  api_management:
+    display: "API Management"
+    aliases: ["apim", "api management", "azure api management"]
+    shape: "shape=mscae/API Management Services"
+    kind: integration
+    default_subnet_purpose: app
+
+  load_balancer:
+    display: "Load Balancer"
+    aliases: ["lb", "load balancer", "azure load balancer", "alb"]
+    shape: "shape=mscae/Load Balancers"
+    kind: network
+    default_subnet_purpose: app
+
+  vpn_gateway:
+    display: "VPN Gateway"
+    aliases: ["vpn", "vpn gateway"]
+    shape: "shape=mscae/Virtual Network Gateways"
+    kind: network
+    default_subnet_purpose: gateway
+
+  expressroute_gateway:
+    display: "ExpressRoute Gateway"
+    aliases: ["expressroute", "expressroute gateway", "er gateway"]
+    shape: "shape=mscae/ExpressRoute Circuits"
+    kind: network
+    default_subnet_purpose: gateway
+
+  private_endpoint:
+    display: "Private Endpoint"
+    aliases: ["pe", "private endpoint", "private link"]
+    shape: "shape=mscae/Private Endpoint"
+    kind: network
+    default_subnet_purpose: private-endpoint
+
+  private_dns:
+    display: "Private DNS Zone"
+    aliases: ["private dns", "private dns zone", "azure private dns"]
+    shape: "shape=mscae/DNS Zones"
+    kind: network
+    default_subnet_purpose: shared
+
+  bastion:
+    display: "Azure Bastion"
+    aliases: ["bastion", "azure bastion"]
+    shape: "shape=mscae/Bastions"
+    kind: security
+    default_subnet_purpose: management
+
+  # ─── Monitoring ─────────────────────────────────────────────────────
+  log_analytics:
+    display: "Log Analytics Workspace"
+    aliases: ["log analytics", "law", "log analytics workspace"]
+    shape: "shape=mscae/Log Analytics Workspaces"
+    kind: monitoring
+    default_subnet_purpose: shared
+
+  app_insights:
+    display: "Application Insights"
+    aliases: ["app insights", "application insights", "appinsights"]
+    shape: "shape=mscae/Application Insights"
+    kind: monitoring
+    default_subnet_purpose: shared
+
+  monitor:
+    display: "Azure Monitor"
+    aliases: ["azure monitor", "monitor"]
+    shape: "shape=mscae/Monitor"
+    kind: monitoring
+    default_subnet_purpose: shared

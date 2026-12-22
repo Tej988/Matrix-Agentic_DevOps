@@ -1,0 +1,31 @@
+
+Matrix-agentOps: v.2
+
+This all need to be use the Rag or and vector databse if required so it will be in the context for a organize.
+
+need to imporve the ui - it will easy to use , use the design principle and design the ui accordingly and colour that use the best practice and design pricnple for this you cand consider popular tools like jira , service now.
+
+1. RCA agent that will find the root casue and fix the problem.
+2. Infra agentp: in this as we are generting the tf file from the architecture now time to perfect generate and deploy the infra form them directly as for this ,our agent work like 1 architect and 2 cloud engineer that will create and deploy
+as we designing the infra from the architecture now time to perfect generate and deploy the infra form them directly but before that need to ask infra access current arch need to read the current infra config and according to that update the current generated tf scipt and test it by deploy in a sand box then ask to deploy in their env.
+aslo this code can be pupsh to github, ado, and can ask for cicd for deployment to create or otption to directly deployt the infra form this portal as of this tf.statefile need to maintain in the github repo or in storage account can ask to client.
+in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop.
+before deployment use have to apply the secops part for the generated tf scirpt like terrascan , you can find the best and apply that , check for security best practice and cost optimization
+
+3.CI/CD agent: in this we have to add the pipeline genertaion like pipeline genarate and deploy the pipeline. now if this for iac deployment then need to ask the pipelien type like for github and ado .. and generate the pipelien and required cred and service peinciple that need to setup by a user or if they want agent can setup this but need human permissoin and our agent will setup .
+in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop.
+this just only create the cicd, it will ask info like for which code they want to generate the cicd take the repo access read the code which type of application if require need to create the docker file and aks menifest file with best preactice of heml or whatever accoring to the application. then create the pipeline according to that in another branch and raise the pr but before that this pipelien will be test in the a sandbox.
+als ask for devosecops so pipelien will have to use the devsecops or not as we create the tf script form the architecture and tf is generated and need to create the cicd for the deployment then it need to test by devsecops pratic that was uses
+like trivy check the docker image before the deployment, so whatever practie is availabe for that you can implement
+
+
+4. Application code secutity and vulnerablity scanning agent: in this we have to add the application code secutity and vulnerablity scanning genertaion like application code secutity and vulnerablity scanning genarate and deploy the application code secutity and vulnerablity scanning. now if this for iac deployment then need to ask the pipelien type like for github and ado .. and generate the pipelien and required cred and service peinciple that need to setup by a user or if they want agent can setup this but need human permissoin and our agent will setup .
+in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop.
+
+5. Agent for code quality analysis and optmization : in this we have to add the code quality analysis and optmization genertaion like code quality analysis and optmization genarate and deploy the code quality analysis and optmization. now if this for iac deployment then need to ask the pipelien type like for github and ado .. and generate the pipelien and required cred and service peinciple that need to setup by a user or if they want agent can setup this but need human permissoin and our agent will setup .
+in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop.
+
+6. ticket based changes agent: this agent will read the ticket and according to the ticket update the current generated tf scipt and test it by deploy in a sand box then ask to deploy in their env.
+in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop. this is not only for tf scirpt but it can be for create some vm or check the config and change that basic L1 cloud and devops engineer task can be done, by integration of jira or service now. this for all 3 cloud azure, aws, gcp.
+
+7. monitoring and observability: like azure dashboard for the infra compute cost spikes autoscale , prediction of current uses of compute and traffic and cost burn and that can be burn based on the uses and cost by last data. in this agent have to secure by guardrail and should not access sensitive data, maintain the ai security polocy and human in loop.

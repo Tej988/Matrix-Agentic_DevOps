@@ -1,0 +1,16 @@
+# Matrix Agentic DevOps · backend · dev-only dependencies
+# ─────────────────────────────────────────────────────────────────────────
+# Install AFTER requirements.txt:
+#   python -m pip install -r requirements.txt
+#   python -m pip install -r requirements-dev.txt
+# ─────────────────────────────────────────────────────────────────────────
+
+-r requirements.txt
+
+# Tests
+pytest>=8.3
+pytest-asyncio>=0.24
+
+# Lint + types
+ruff>=0.7
+mypy>=1.13

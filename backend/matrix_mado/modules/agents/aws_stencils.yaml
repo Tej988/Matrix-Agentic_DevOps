@@ -1,0 +1,265 @@
+# AWS service catalog. Same shape as azure_stencils.yaml, but the `shape`
+# field is unused by the drawio emitter (which is Azure-mscae specific).
+# It's still kept so future AWS drawio shape mappings (mxgraph aws4 stencils)
+# can plug in without schema changes.
+
+services:
+  # ─── Compute ────────────────────────────────────────────────────────
+  ec2:
+    display: "Amazon EC2"
+    aliases: ["ec2", "elastic compute"]
+    shape: "shape=mscae/Virtual Machine"
+    kind: compute
+    default_subnet_purpose: app
+
+  lambda:
+    display: "AWS Lambda"
+    aliases: ["lambda"]
+    shape: "shape=mscae/Function Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  ecs:
+    display: "Amazon ECS"
+    aliases: ["ecs"]
+    shape: "shape=mscae/Container Instances"
+    kind: compute
+    default_subnet_purpose: app
+
+  eks:
+    display: "Amazon EKS"
+    aliases: ["eks"]
+    shape: "shape=mscae/Kubernetes Services"
+    kind: compute
+    default_subnet_purpose: app
+
+  fargate:
+    display: "AWS Fargate"
+    aliases: ["fargate"]
+    shape: "shape=mscae/Container Instances"
+    kind: compute
+    default_subnet_purpose: app
+
+  batch:
+    display: "AWS Batch"
+    aliases: ["batch"]
+    shape: "shape=mscae/Function Apps"
+    kind: compute
+    default_subnet_purpose: app
+
+  lightsail:
+    display: "Amazon Lightsail"
+    aliases: ["lightsail"]
+    shape: "shape=mscae/Virtual Machine"
+    kind: compute
+    default_subnet_purpose: app
+
+  # ─── Storage ────────────────────────────────────────────────────────
+  s3:
+    display: "Amazon S3"
+    aliases: ["s3", "simple storage"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  ebs:
+    display: "Amazon EBS"
+    aliases: ["ebs", "elastic block store"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  efs:
+    display: "Amazon EFS"
+    aliases: ["efs", "elastic file system"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  glacier:
+    display: "S3 Glacier"
+    aliases: ["glacier"]
+    shape: "shape=mscae/Storage Accounts"
+    kind: storage
+    default_subnet_purpose: data
+
+  # ─── Data ───────────────────────────────────────────────────────────
+  rds:
+    display: "Amazon RDS"
+    aliases: ["rds"]
+    shape: "shape=mscae/SQL Database"
+    kind: data
+    default_subnet_purpose: data
+
+  dynamodb:
+    display: "Amazon DynamoDB"
+    aliases: ["dynamodb", "dynamo"]
+    shape: "shape=mscae/Azure Cosmos DB"
+    kind: data
+    default_subnet_purpose: data
+
+  aurora:
+    display: "Amazon Aurora"
+    aliases: ["aurora"]
+    shape: "shape=mscae/SQL Database"
+    kind: data
+    default_subnet_purpose: data
+
+  redshift:
+    display: "Amazon Redshift"
+    aliases: ["redshift"]
+    shape: "shape=mscae/Azure Synapse Analytics"
+    kind: data
+    default_subnet_purpose: data
+
+  elasticache:
+    display: "Amazon ElastiCache"
+    aliases: ["elasticache"]
+    shape: "shape=mscae/Cache Redis"
+    kind: data
+    default_subnet_purpose: data
+
+  documentdb:
+    display: "Amazon DocumentDB"
+    aliases: ["documentdb"]
+    shape: "shape=mscae/Azure Cosmos DB"
+    kind: data
+    default_subnet_purpose: data
+
+  # ─── Network ────────────────────────────────────────────────────────
+  vpc:
+    display: "Amazon VPC"
+    aliases: ["vpc", "aws vpc"]
+    shape: "shape=mscae/DNS Zones"
+    kind: network
+    default_subnet_purpose: shared
+
+  cloudfront:
+    display: "Amazon CloudFront"
+    aliases: ["cloudfront", "cdn"]
+    shape: "shape=mscae/Front Doors"
+    kind: network
+    default_subnet_purpose: shared
+
+  route53:
+    display: "Amazon Route 53"
+    aliases: ["route53", "route 53"]
+    shape: "shape=mscae/DNS Zones"
+    kind: network
+    default_subnet_purpose: shared
+
+  alb:
+    display: "Elastic Load Balancing"
+    aliases: ["alb", "elb", "elastic load balancing", "load balancer"]
+    shape: "shape=mscae/Load Balancers"
+    kind: network
+    default_subnet_purpose: app
+
+  api_gateway:
+    display: "Amazon API Gateway"
+    aliases: ["api gateway"]
+    shape: "shape=mscae/API Management Services"
+    kind: integration
+    default_subnet_purpose: app
+
+  direct_connect:
+    display: "AWS Direct Connect"
+    aliases: ["direct connect", "directconnect"]
+    shape: "shape=mscae/ExpressRoute Circuits"
+    kind: network
+    default_subnet_purpose: gateway
+
+  # ─── Security ───────────────────────────────────────────────────────
+  iam:
+    display: "AWS IAM"
+    aliases: ["iam"]
+    shape: "shape=mscae/Microsoft Defender for Cloud"
+    kind: security
+    default_subnet_purpose: shared
+
+  kms:
+    display: "AWS KMS"
+    aliases: ["kms"]
+    shape: "shape=mscae/Key Vaults"
+    kind: security
+    default_subnet_purpose: shared
+
+  secrets_manager:
+    display: "AWS Secrets Manager"
+    aliases: ["secrets manager"]
+    shape: "shape=mscae/Key Vaults"
+    kind: security
+    default_subnet_purpose: shared
+
+  waf:
+    display: "AWS WAF"
+    aliases: ["aws waf"]
+    shape: "shape=mscae/Firewalls"
+    kind: security
+    default_subnet_purpose: shared
+
+  shield:
+    display: "AWS Shield"
+    aliases: ["shield"]
+    shape: "shape=mscae/DDoS Protection Plans"
+    kind: security
+    default_subnet_purpose: shared
+
+  # ─── AI / ML ────────────────────────────────────────────────────────
+  sagemaker:
+    display: "Amazon SageMaker"
+    aliases: ["sagemaker"]
+    shape: "shape=mscae/Machine Learning"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  bedrock:
+    display: "Amazon Bedrock"
+    aliases: ["bedrock"]
+    shape: "shape=mscae/Cognitive Services"
+    kind: ai
+    default_subnet_purpose: ai-foundry
+
+  # ─── Integration ────────────────────────────────────────────────────
+  sns:
+    display: "Amazon SNS"
+    aliases: ["sns"]
+    shape: "shape=mscae/Service Bus"
+    kind: integration
+    default_subnet_purpose: app
+
+  sqs:
+    display: "Amazon SQS"
+    aliases: ["sqs"]
+    shape: "shape=mscae/Service Bus"
+    kind: integration
+    default_subnet_purpose: app
+
+  eventbridge:
+    display: "Amazon EventBridge"
+    aliases: ["eventbridge"]
+    shape: "shape=mscae/Event Hubs"
+    kind: integration
+    default_subnet_purpose: app
+
+  step_functions:
+    display: "AWS Step Functions"
+    aliases: ["step functions"]
+    shape: "shape=mscae/Function Apps"
+    kind: integration
+    default_subnet_purpose: app
+
+  # ─── Monitoring ─────────────────────────────────────────────────────
+  cloudwatch:
+    display: "Amazon CloudWatch"
+    aliases: ["cloudwatch"]
+    shape: "shape=mscae/Monitor"
+    kind: monitoring
+    default_subnet_purpose: shared
+
+  cloudtrail:
+    display: "AWS CloudTrail"
+    aliases: ["cloudtrail"]
+    shape: "shape=mscae/Log Analytics Workspaces"
+    kind: monitoring
+    default_subnet_purpose: shared

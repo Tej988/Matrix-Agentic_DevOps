@@ -1,0 +1,72 @@
+image:
+  registry: matrixacro1.azurecr.io
+  backendRepository: matrix-backend
+  frontendRepository: matrix-frontend
+  tag: v1
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: matrix-workload-sa
+
+# Fill these three in before installing - get them with:
+#   terraform -chdir=/mnt/c/Users/TejPrakash/Downloads/Matrix/Tf/mado-infra output -raw workload_identity_client_id
+#   terraform -chdir=/mnt/c/Users/TejPrakash/Downloads/Matrix/Tf/mado-infra output -raw tenant_id
+#   az keyvault list --resource-group matrix-infra01 --query "[0].name" -o tsv
+workloadIdentity:
+  clientId: "REPLACE_ME"
+  tenantId: "REPLACE_ME"
+
+keyVault:
+  name: "REPLACE_ME"
+
+secrets:
+  # Populated by the CSI driver's secretObjects sync (see secretproviderclass.yaml) -
+  # nothing creates this by hand, and it doesn't exist until the first pod mounts
+  # the CSI volume once.
+  envSecretName: matrix-kv-synced
+
+# Database: SQLite on a PersistentVolumeClaim. Single writer only - that's why
+# backend.replicas is pinned to 1 below. Move to DATABASE_URL=postgresql://... and
+# raise replicas whenever the Postgres Flexible Server work happens later.
+backend:
+  replicas: 1
+  resources:
+    requests: { cpu: "200m", memory: "512Mi" }
+    limits: { memory: "1Gi" }
+  persistence:
+    storageClassName: managed-csi
+    size: 5Gi
+  service:
+    port: 8000
+
+frontend:
+  replicas: 2
+  resources:
+    requests: { cpu: "50m", memory: "64Mi" }
+    limits: { memory: "256Mi" }
+  service:
+    port: 80
+    type: LoadBalancer
+
+# Every key .env has, mapped to its Key Vault name (seeded by aks/scripts/seed-keyvault.sh).
+# Add a new line here (and nowhere else) the day you add a new key to backend/.env.
+keyVaultSecrets:
+  - { kvName: azure-openai-api-key,       envName: AZURE_OPENAI_API_KEY }
+  - { kvName: azure-openai-endpoint,      envName: AZURE_OPENAI_ENDPOINT }
+  - { kvName: azure-openai-api-version,   envName: AZURE_OPENAI_API_VERSION }
+  - { kvName: mado-agent-branching-model, envName: MADO_AGENT_BRANCHING_MODEL }
+  - { kvName: mado-agent-cicd-model,      envName: MADO_AGENT_CICD_MODEL }
+  - { kvName: mado-agent-iac-model,       envName: MADO_AGENT_IAC_MODEL }
+  - { kvName: mado-agent-intent-model,    envName: MADO_AGENT_INTENT_MODEL }
+  - { kvName: mado-agent-network-model,   envName: MADO_AGENT_NETWORK_MODEL }
+  - { kvName: mado-agent-policy-model,    envName: MADO_AGENT_POLICY_MODEL }
+  - { kvName: mado-agent-proposal-model,  envName: MADO_AGENT_PROPOSAL_MODEL }
+  - { kvName: mado-agent-triage-model,    envName: MADO_AGENT_TRIAGE_MODEL }
+  - { kvName: mado-deploy-embed,          envName: MADO_DEPLOY_EMBED }
+  - { kvName: mado-deploy-heavy,          envName: MADO_DEPLOY_HEAVY }
+  - { kvName: mado-deploy-light,          envName: MADO_DEPLOY_LIGHT }
+  - { kvName: mado-embedding-provider,    envName: MADO_EMBEDDING_PROVIDER }
+  - { kvName: mado-llm-provider,          envName: MADO_LLM_PROVIDER }
+  - { kvName: mado-proposal-rag-top-k,    envName: MADO_PROPOSAL_RAG_TOP_K }
+  - { kvName: mado-proposal-retriever,    envName: MADO_PROPOSAL_RETRIEVER }
+  - { kvName: mado-secret-key,            envName: MADO_SECRET_KEY }

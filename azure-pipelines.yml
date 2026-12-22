@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------------------
+# Auto-stop resources daily at 7 PM IST
+#   - Stops the listed Azure App Service web app(s)
+#   - Stops the listed Azure Database for PostgreSQL Flexible Server(s)
+#
+# Schedule: Azure DevOps cron is in UTC. 7 PM IST (UTC+5:30) = 13:30 UTC.
+# ---------------------------------------------------------------------------
+
+# No CI build on push — this pipeline is schedule-driven only.
+trigger: none
+pr: none
+
+schedules:
+  - cron: "30 13 * * *"          # 13:30 UTC == 19:00 IST, every day
+    displayName: "Daily 7 PM IST auto-stop"
+    branches:
+      include:
+        - main
+    always: true                 # run even when there are no source changes
+
+variables:
+  # --- EDIT THIS ONE -------------------------------------------------------
+  azureServiceConnection: "my-azure-service-connection"   # ARM service connection name
+  # --- Already set from the matrix-rg resource group -----------------------
+  resourceGroup: "matrix-rg"
+  appServices: "matrix-app"                               # comma-separate for more
+  postgresServers: "matrix-app-server"                    # PostgreSQL Flexible Server
+  # -------------------------------------------------------------------------
+
+pool:
+  vmImage: "ubuntu-latest"
+
+jobs:
+  - job: stop_resources
+    displayName: "Stop App Services & PostgreSQL"
+    steps:
+      - task: AzureCLI@2
+        displayName: "az: stop resources"
+        inputs:
+          azureSubscription: "$(azureServiceConnection)"
+          scriptType: "bash"
+          scriptLocation: "inlineScript"
+          inlineScript: |
+            set -euo pipefail
+
+            echo "Resource group: $RESOURCE_GROUP"
+
+            # ---- App Services -------------------------------------------------
+            for app in $(echo "$APP_SERVICES" | tr ',' ' '); do
+              [ -z "$app" ] && continue
+              echo "==> Stopping App Service: $app"
+              az webapp stop --name "$app" --resource-group "$RESOURCE_GROUP"
+              echo "    done."
+            done
+
+            # ---- PostgreSQL Flexible Servers ---------------------------------
+            # Stopping an already-stopped server errors out, so check state first.
+            # NOTE: a stopped Flexible Server auto-starts after 7 days (Azure behaviour).
+            for srv in $(echo "$POSTGRES_SERVERS" | tr ',' ' '); do
+              [ -z "$srv" ] && continue
+              state=$(az postgres flexible-server show \
+                        --name "$srv" --resource-group "$RESOURCE_GROUP" \
+                        --query "state" -o tsv)
+              echo "==> PostgreSQL $srv state: $state"
+              if [ "$state" = "Ready" ]; then
+                az postgres flexible-server stop --name "$srv" --resource-group "$RESOURCE_GROUP"
+                echo "    stopped."
+              else
+                echo "    not Ready (already stopped/transitioning) — skipping."
+              fi
+            done
+
+            echo "All requested resources processed."
+        env:
+          RESOURCE_GROUP: $(resourceGroup)
+          APP_SERVICES: $(appServices)
+          POSTGRES_SERVERS: $(postgresServers)

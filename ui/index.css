@@ -1,0 +1,523 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #0a0a0a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0a0a0a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0a0a0a;
+  --color-primary: #171717;
+  --color-primary-foreground: #fafafa;
+  --color-secondary: #f5f5f5;
+  --color-secondary-foreground: #171717;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #737373;
+  --color-accent: #f5f5f5;
+  --color-accent-foreground: #171717;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #fafafa;
+  --color-border: #e5e5e5;
+  --color-input: #e5e5e5;
+  --color-ring: #0a0a0a;
+  --radius: 0.5rem;
+
+  /* Status pills.
+   * `--color-status-purple` is the brand accent token (legacy name —
+   * kept because the codebase references it by that name in dozens
+   * of places). It used to be violet (#9333ea); we shifted to
+   * indigo so the brand reads calmer + doesn't collide with the
+   * l1ops agent identity colour. The variable name stays for
+   * backwards-compat; consumers don't need to change. */
+  --color-status-pass: #16a34a;
+  --color-status-fail: #dc2626;
+  --color-status-warning: #f59e0b;
+  --color-status-info: #2563eb;
+  --color-status-purple: #6366f1;  /* indigo-500 — brand accent (was 4f46e5, brightened for richer gradients) */
+
+  /* Extended brand palette — used by gradient-brand + the aurora
+     hero backdrop. Each one is a tailwind-500 hue so they sit on the
+     same brightness band and mix cleanly. */
+  --brand-violet:  #8b5cf6;  /* violet-500 */
+  --brand-indigo:  #6366f1;  /* indigo-500 */
+  --brand-fuchsia: #d946ef;  /* fuchsia-500 */
+  --brand-purple:  #a855f7;  /* purple-500 */
+  --brand-emerald: #10b981;  /* emerald-500 — "live" / success accent */
+
+  /* Mode tints */
+  --color-mode-suggest: #2563eb;
+  --color-mode-approve: #f59e0b;
+  --color-mode-apply: #16a34a;
+
+  /* Tier tints */
+  --color-tier-t0: #6b7280;
+  --color-tier-t1: #2563eb;
+  --color-tier-t2: #f59e0b;
+  --color-tier-t3: #ea580c;
+  --color-tier-t4: #dc2626;
+
+  /* Agent identity — one hue per agent so the Approval Inbox, audit log,
+     and agent-control surfaces can render a consistent visual signature.
+     Per ADR-005. Hues chosen for contrast + colour-blind discrimination
+     (no two adjacent agents on the same band) and to be distinct from
+     the brand accent so a "Security" tile never blends into a "Brand"
+     surface. */
+  --color-agent-security:   #dc2626; /* red — gate / police */
+  --color-agent-infra:      #2563eb; /* blue — engineering */
+  --color-agent-l1ops:      #c026d3; /* fuchsia — ticket-driven ops (was purple; collided with brand) */
+  --color-agent-cicd:       #0891b2; /* cyan — pipelines */
+  --color-agent-monitoring: #16a34a; /* green — health */
+  --color-agent-quality:    #ea580c; /* orange — findings */
+  --color-agent-rca:        #f59e0b; /* amber — root cause */
+
+  /* ── Premium interaction tokens (Linear/Vercel feel) ────────────
+     Sharp ease-out for "tap" feel; bounce-soft for elements that
+     should spring (modal/drawer). Durations are short by design;
+     enterprise UI feels bad when transitions linger past ~280ms. */
+  --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+
+  /* ── Elevation tokens (premium-feel shadows) ─────────────────
+     Layered shadows beat single hard drops — top-light highlight
+     + soft ambient bottom is the trick Linear / Vercel / Stripe use
+     to make cards feel like physical objects rather than rectangles.
+     The `0 0 0 1px` is an inset-border substitute that survives
+     dark mode without going muddy. */
+  --shadow-card:        0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  --shadow-card-hover:  0 8px 24px -4px rgba(15, 23, 42, 0.12), 0 4px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --shadow-popover:     0 12px 28px -6px rgba(15, 23, 42, 0.15), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+  --shadow-modal:       0 24px 60px -12px rgba(15, 23, 42, 0.22), 0 8px 16px -4px rgba(15, 23, 42, 0.12);
+}
+
+.dark {
+  --color-background: #0a0a0a;
+  --color-foreground: #fafafa;
+  --color-card: #111111;
+  --color-card-foreground: #fafafa;
+  --color-popover: #111111;
+  --color-popover-foreground: #fafafa;
+  --color-primary: #fafafa;
+  --color-primary-foreground: #171717;
+  --color-secondary: #1f1f1f;
+  --color-secondary-foreground: #fafafa;
+  --color-muted: #1f1f1f;
+  --color-muted-foreground: #a3a3a3;
+  --color-accent: #262626;
+  --color-accent-foreground: #fafafa;
+  --color-destructive: #7f1d1d;
+  --color-destructive-foreground: #fafafa;
+  --color-border: #262626;
+  --color-input: #262626;
+  --color-ring: #d4d4d4;
+
+  /* Dark-mode shadows lean on highlight (inset top-light) and depth
+     ambient rather than the light-mode drop-shadow, otherwise dark
+     cards look pasted onto the background. */
+  --shadow-card:        0 1px 2px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-card-hover:  0 6px 18px -4px rgba(0, 0, 0, 0.50), 0 2px 6px -2px rgba(0, 0, 0, 0.30), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  --shadow-popover:     0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
+  --shadow-modal:       0 28px 72px -16px rgba(0, 0, 0, 0.65), 0 10px 20px -6px rgba(0, 0, 0, 0.40);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Inter", sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Subtle scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* Pulse used for live activity */
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.animate-subtle-pulse { animation: subtle-pulse 2s ease-in-out infinite; }
+
+/* Tooltip enter animation */
+@keyframes fade-in-0 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zoom-in-95 { from { transform: scale(.95) translateX(var(--tw-translate-x, 0)) translateY(var(--tw-translate-y, 0)); } to { transform: scale(1) translateX(var(--tw-translate-x, 0)) translateY(var(--tw-translate-y, 0)); } }
+.animate-in { animation-fill-mode: both; }
+.fade-in-0 { animation-name: fade-in-0; }
+.zoom-in-95 { animation-name: fade-in-0, zoom-in-95; }
+
+/* Live-tail glow ring */
+@keyframes glow-ring {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-status-info); }
+  50%      { box-shadow: 0 0 0 4px transparent; }
+}
+.animate-glow { animation: glow-ring 1.8s ease-in-out infinite; }
+
+/* Skeleton shimmer — sweeps a soft highlight across loading placeholders
+ * so the user reads "this is loading" without a spinner. The hidden
+ * pseudo-element on every Skeleton element animates this keyframe.
+ * Tailwind v4 doesn't ship a shimmer by default; we add it here once
+ * so every Skeleton instance picks it up.
+ *
+ * Designer redesign · Premium loading L1. */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Top-of-viewport route-transition progress bar (RouteLoader). The
+ * inner bar grows + slides while the outer track stays a thin line at
+ * the very top of the screen. Same vocabulary GitHub / Vercel use. */
+@keyframes route-loader-progress {
+  0%   { transform: translateX(-100%); width: 30%; }
+  40%  { transform: translateX(50%);   width: 50%; }
+  80%  { transform: translateX(200%);  width: 30%; }
+  100% { transform: translateX(300%);  width: 30%; }
+}
+.animate-route-loader {
+  animation: route-loader-progress 1.4s ease-in-out infinite;
+}
+
+/* Deployments page — hero stat cards fade-up. Restrained: 240ms total,
+ * 50ms stagger applied inline. No bouncy springs (this is an ops
+ * dashboard). */
+@keyframes stat-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-stat-in {
+  animation: stat-in 240ms ease-out both;
+}
+
+/* Deployments page — expanded row reveal. We can't transition to
+ * height:auto, so the keyframe explicitly fades + lifts the content.
+ * Height auto on the parent is fine because the contents stamp their
+ * own height immediately. */
+@keyframes expand-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-expand {
+  animation: expand-in 200ms ease-out both;
+}
+
+/* Respect prefers-reduced-motion — both opt out of the animations
+ * above. The page still works; the entrance is instant instead. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-stat-in, .animate-expand {
+    animation: none;
+  }
+}
+
+/* Mono font for code/IaC samples */
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+
+/* Subtle gradient utility for hero panels */
+.bg-hero-gradient {
+  background:
+    radial-gradient(60% 80% at 0% 0%, color-mix(in oklab, var(--color-status-purple) 12%, transparent) 0%, transparent 60%),
+    radial-gradient(60% 80% at 100% 0%, color-mix(in oklab, var(--color-status-info) 10%, transparent) 0%, transparent 60%),
+    var(--color-card);
+}
+
+/* Backdrop-blur sticky topbar */
+.bg-topbar {
+  background: color-mix(in oklab, var(--color-background) 78%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  -webkit-backdrop-filter: saturate(140%) blur(8px);
+}
+
+/* Glassy card surfaces (used sparingly on hero/feature areas) */
+.bg-glass {
+  background: color-mix(in oklab, var(--color-card) 84%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ── Premium card utilities ────────────────────────────────────
+   `.card-premium` is the Linear-feel card surface: subtle
+   top-to-bottom gradient + soft layered shadow + 1px highlight on
+   top edge. Apply via `<Card className="card-premium">` or compose
+   into other surfaces. `.card-premium-hoverable` adds a smooth
+   lift on hover for interactive cards. */
+.card-premium {
+  background:
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--color-card) 100%, white 1.5%) 0%,
+      var(--color-card) 100%);
+  box-shadow: var(--shadow-card);
+  border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+}
+.dark .card-premium {
+  background:
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--color-card) 100%, white 3%) 0%,
+      var(--color-card) 100%);
+  border-color: color-mix(in oklab, var(--color-border) 60%, transparent);
+}
+
+.card-premium-hoverable {
+  transition: box-shadow 200ms var(--ease-snap), transform 200ms var(--ease-snap), border-color 200ms var(--ease-snap);
+}
+.card-premium-hoverable:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: color-mix(in oklab, var(--color-status-purple) 30%, var(--color-border));
+  transform: translateY(-1px);
+}
+
+/* ── Premium surface — used for full-page hero strips ──────────
+   A subtle indigo wash near the top of the page so headers feel
+   anchored without bathing the whole page in tint. Opacity was
+   dropped from 6% to 3% with the brand colour shift so the
+   surface reads as a clean Linear/Vercel canvas rather than a
+   colour-saturated dashboard. */
+.surface-premium {
+  background:
+    radial-gradient(70% 45% at 50% 0%, color-mix(in oklab, var(--color-status-purple) 3%, transparent) 0%, transparent 70%),
+    var(--color-background);
+}
+
+/* Section divider — thin top-light ↦ bottom-shadow strip used to
+   separate dense panels without a heavy border. */
+.divider-premium {
+  background: linear-gradient(180deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-border) 70%, transparent) 50%,
+    transparent 100%);
+  height: 1px;
+}
+
+/* Premium-feel default: every enabled <button> gets the pointer
+   cursor. Tailwind v4's preflight uses `cursor: default` on buttons
+   (the "buttons aren't links" school); we deliberately override here
+   because the app's feel is more app-like than web-document. Native
+   disabled state still respects the no-pointer convention. */
+button:not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+/* Accessibility — honour the OS reduce-motion preference. Disable
+   transform-based animations + slide-ins; keep opacity changes so
+   focus and state transitions remain readable. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Cancel the small press / lift transforms so the page stays still. */
+  .active\:scale-\[0\.96\]:active,
+  .active\:scale-\[0\.985\]:active,
+  .active\:scale-\[0\.94\]:active,
+  .active\:scale-\[0\.98\]:active,
+  .hover\:-translate-y-px:hover,
+  .hover\:-translate-y-\[2px\]:hover,
+  .lift-card:hover,
+  .float-soft,
+  .gradient-brand,
+  .aurora-hero::before,
+  .aurora-hero::after,
+  .stat-tile-glow::before {
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   "Magical" polish layer — small motion + finish utilities.
+
+   These are application-level (not Tailwind) so they read clean at
+   call-sites: `<h1 className="gradient-brand">Matrix</h1>` rather
+   than a 6-token color-stop fragment. Every one of these honours
+   the reduce-motion media query above.
+   ──────────────────────────────────────────────────────────────── */
+
+/* Big gradient wordmark — the MATRIX-style headline. Use on H1s
+   that ARE the brand statement, not on every page title.
+   Theme: violet → fuchsia → indigo → violet, panning continuously.
+   The 300% sizing means the eye doesn't catch the loop point. */
+.gradient-brand {
+  background: linear-gradient(120deg,
+    var(--brand-violet)  0%,
+    var(--brand-fuchsia) 33%,
+    var(--brand-indigo)  66%,
+    var(--brand-violet)  100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 9s linear infinite;
+}
+@keyframes gradient-pan {
+  0%   { background-position:   0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Aurora hero backdrop — three soft radial gradients in violet /
+   indigo / fuchsia, drifting slowly. Anchored to the TOP of a
+   section so the header reads as the brightest part of the page
+   and the eye descends into the calmer content below. Drop into
+   any `<section className="relative">` as a first child:
+       <div className="aurora-hero" aria-hidden />
+   The animation pans the blobs ~10% over 18s — present but
+   subliminal, not distracting. */
+.aurora-hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.aurora-hero::before,
+.aurora-hero::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(36% 38% at 12% 18%,
+      color-mix(in oklab, var(--brand-violet) 28%, transparent) 0%,
+      transparent 60%),
+    radial-gradient(28% 30% at 85% 8%,
+      color-mix(in oklab, var(--brand-fuchsia) 22%, transparent) 0%,
+      transparent 60%),
+    radial-gradient(40% 35% at 55% 95%,
+      color-mix(in oklab, var(--brand-indigo) 22%, transparent) 0%,
+      transparent 60%);
+  filter: blur(40px);
+  opacity: 0.55;
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+.aurora-hero::after {
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+  opacity: 0.35;
+}
+.dark .aurora-hero::before,
+.dark .aurora-hero::after {
+  opacity: 0.45;
+  filter: blur(56px);
+}
+@keyframes aurora-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-2%, -1%, 0) scale(1.04); }
+  100% { transform: translate3d(2%, 1%, 0) scale(1); }
+}
+
+/* Pill chip — used for status / capability / "Powered by" rows.
+   Subtle dot on the left, soft border, no fill. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+  background: color-mix(in oklab, var(--color-card) 90%, transparent);
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  transition: border-color 200ms var(--ease-snap), color 200ms var(--ease-snap);
+}
+.pill:hover {
+  border-color: color-mix(in oklab, var(--color-status-purple) 35%, var(--color-border));
+  color: var(--color-foreground);
+}
+.pill-dot {
+  height: 0.375rem;
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-status-purple);
+  flex-shrink: 0;
+}
+
+/* Hover-lift card — bigger lift than card-premium-hoverable, used
+   on feature grids where the user is expected to scan + click. */
+.lift-card {
+  transition:
+    transform 220ms var(--ease-snap),
+    box-shadow 220ms var(--ease-snap),
+    border-color 220ms var(--ease-snap);
+}
+.lift-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: color-mix(in oklab, var(--color-status-purple) 35%, var(--color-border));
+}
+
+/* Soft float — gentle vertical bob for hero icons / KPI accents.
+   Easy to over-use; reserve for at most 1 element per surface. */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+.float-soft { animation: float-soft 4s ease-in-out infinite; }
+
+/* Shimmer — moving sheen for AI/loading affordances. Apply to a
+   spanning element with a foreground gradient. */
+@keyframes shimmer-pan {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-status-purple) 12%, transparent) 50%,
+    transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer-pan 2.4s linear infinite;
+}
+
+/* Soft fade-up — page-mount entrance for hero sections. Pair with
+   `animate-fade-up` + a stagger delay if you want a one-two reveal. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 360ms var(--ease-snap) both;
+}
+
+/* Live-pulse dot — a tinier, friendlier cousin of `animate-glow`.
+   For status pills that want a "this is running right now" cue
+   without the box-shadow ring overflow. */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.85); }
+}
+.pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+
+/* Stat-tile glow — a card with a faint accent corner-glow + a
+   value zone that has more breathing room. Reads as "important
+   number" rather than "another tile in the row". Pairs with
+   .card-premium .lift-card for the full effect. The `accent` is
+   driven by a CSS variable so each tile can carry its own hue
+   without inline-style soup. */
+.stat-tile-glow {
+  position: relative;
+  isolation: isolate;
+  --tile-accent: var(--brand-indigo);
+}
+.stat-tile-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 100% 0%,
+      color-mix(in oklab, var(--tile-accent) 14%, transparent) 0%,
+      transparent 65%);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 220ms var(--ease-snap);
+  z-index: 0;
+}
+.stat-tile-glow:hover::before {
+  opacity: 1;
+}
+.stat-tile-glow > * {
+  position: relative;
+  z-index: 1;
+}

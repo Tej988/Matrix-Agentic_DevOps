@@ -1,0 +1,8 @@
+node_modules
+dist
+*.log
+.env
+.env.local
+.vscode
+.DS_Store
+# Docker build context optimisations live in .dockerignore; nothing else here.

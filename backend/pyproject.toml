@@ -1,0 +1,100 @@
+[project]
+name = "matrix-mado-backend"
+version = "0.1.0"
+description = "Matrix Agentic DevOps · backend · pre-sales + future modules"
+requires-python = ">=3.11"
+dependencies = [
+    # LLM SDKs (we route to one based on MADO_LLM_PROVIDER env var)
+    "openai>=1.50.0",
+    "anthropic>=0.40.0",
+
+    # Config + types
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+
+    # Logging
+    "structlog>=24.4",
+
+    # Used in later days but cheap to install now
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "httpx>=0.27",
+
+    # Stencil catalog + RAG corpus loader
+    "pyyaml>=6.0",
+
+    # Past-proposal corpus loaders (RAG over .docx / .pdf)
+    "python-docx>=1.1",
+    "pypdf>=5.0",
+
+    # Session persistence — SQLAlchemy 2.0 + Alembic migrations
+    # sqlite3 is in stdlib; psycopg adds Postgres support for prod
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+
+    # Fernet symmetric encryption for cloud_connections + git_provider_configs.
+    # See backend/matrix_mado/core/secrets.py.
+    "cryptography>=42.0",
+
+    # Cloud Connect & Assess (Q1 plan, Phase 2+).
+    # Azure scanner — service-principal auth + Resource Manager + the
+    # service-specific SDKs we read per resource kind.
+    "azure-identity>=1.19",
+    "azure-mgmt-resource>=23.1",
+    "azure-mgmt-subscription>=3.1",
+    "azure-mgmt-network>=27.0",
+    "azure-mgmt-compute>=33.0",
+    "azure-mgmt-storage>=22.0",
+    "azure-mgmt-containerservice>=33.0",
+    "azure-mgmt-sql>=3.0",
+    "azure-mgmt-keyvault>=11.0",
+    "azure-mgmt-cosmosdb>=9.7",
+    "azure-core>=1.32",
+
+    # AWS scanner (Phase 3) — boto3 covers every service we read
+    # (ec2, s3, rds, lambda, eks, iam, kms, dynamodb, cloudfront, sts).
+    "boto3>=1.35",
+    "botocore>=1.35",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "E501",   # line length — let the formatter handle it
+    "E701",   # `if x: return` one-liners — readable for guard clauses
+    "B008",   # `def f(x=Field(...))` is the canonical Pydantic pattern
+    "RUF001", # em-dash / en-dash in source strings — used deliberately for readability
+    "RUF002", # same, but in docstrings
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live: tests that hit the real Foundry endpoint (require .env.foundry)",
+]
+# Default = skip live tests so a bare `pytest` against mock mode stays
+# green. CI / on-demand live-runs opt in explicitly with `pytest -m live`.
+# Use `pytest -m ""` to override and run everything (rare; mostly for
+# debugging the live tests in mock mode).
+addopts = ["-m", "not live"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["matrix_mado"]

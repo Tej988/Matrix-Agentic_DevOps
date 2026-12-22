@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual envs
+.venv/
+venv/
+
+
+# Node / Vite
+node_modules/
+ui/dist/
+ui/.vite/
+ui/.turbo/
+
+# Local SQLite runtime DB (drifts at runtime; not authoritative state).
+# The schema is captured by alembic migrations in backend/alembic/versions/.
+backend/mado.db
+backend/mado.db-journal
+backend/mado.db-wal
+backend/mado.db-shm
+
+# Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+# Auto-generated Fernet key for the secrets-at-rest layer when
+# MADO_SECRET_KEY isn't set. Dev convenience only — prod must use
+# the env var. Encrypts cloud_connections + git_provider_configs
+# rows; losing the key orphans those rows.
+backend/.matrix-dev.key
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

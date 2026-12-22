@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-frontend
+  namespace: default
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: matrix-frontend
+
+  template:
+    metadata:
+      labels:
+        app: matrix-frontend
+
+    spec:
+      containers:
+        - name: matrix-frontend
+
+          image: matrixacr02.azurecr.io/frontend:v1
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+
+          imagePullPolicy: IfNotPresent
+
+---        
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-frontend-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: matrix-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80

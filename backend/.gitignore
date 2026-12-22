@@ -1,0 +1,40 @@
+# Local secrets — must never be committed
+
+
+!.env.example
+
+# Python build / tool artefacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# ``build/`` at the repo root is the Python build artefact; we
+# anchor with ``/`` so it doesn't match ``modules/build/`` (the
+# Build-journey backend namespace).
+/build/
+dist/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# uv
+.uv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

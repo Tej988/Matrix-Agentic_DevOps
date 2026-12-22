@@ -1,0 +1,240 @@
+# Fill in the three REPLACE_ME values below before applying:
+#   terraform -chdir=/mnt/c/Users/TejPrakash/Downloads/Matrix/Tf/mado-infra output -raw workload_identity_client_id
+#   terraform -chdir=/mnt/c/Users/TejPrakash/Downloads/Matrix/Tf/mado-infra output -raw tenant_id
+#   az keyvault list --resource-group matrix-infra01 --query "[0].name" -o tsv
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: matrix-backend-data
+  namespace: matrix
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: managed-csi
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: matrix-workload-sa
+  namespace: matrix
+  annotations:
+    azure.workload.identity/client-id: "REPLACE_ME_CLIENT_ID"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: matrix-kv
+  namespace: matrix
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: "REPLACE_ME_CLIENT_ID"
+    keyvaultName: "REPLACE_ME_VAULT_NAME"
+    tenantId: "REPLACE_ME_TENANT_ID"
+    objects: |
+      array:
+        - |
+          objectName: azure-openai-api-key
+          objectType: secret
+        - |
+          objectName: azure-openai-endpoint
+          objectType: secret
+        - |
+          objectName: azure-openai-api-version
+          objectType: secret
+        - |
+          objectName: mado-agent-branching-model
+          objectType: secret
+        - |
+          objectName: mado-agent-cicd-model
+          objectType: secret
+        - |
+          objectName: mado-agent-iac-model
+          objectType: secret
+        - |
+          objectName: mado-agent-intent-model
+          objectType: secret
+        - |
+          objectName: mado-agent-network-model
+          objectType: secret
+        - |
+          objectName: mado-agent-policy-model
+          objectType: secret
+        - |
+          objectName: mado-agent-proposal-model
+          objectType: secret
+        - |
+          objectName: mado-agent-triage-model
+          objectType: secret
+        - |
+          objectName: mado-deploy-embed
+          objectType: secret
+        - |
+          objectName: mado-deploy-heavy
+          objectType: secret
+        - |
+          objectName: mado-deploy-light
+          objectType: secret
+        - |
+          objectName: mado-embedding-provider
+          objectType: secret
+        - |
+          objectName: mado-llm-provider
+          objectType: secret
+        - |
+          objectName: mado-proposal-rag-top-k
+          objectType: secret
+        - |
+          objectName: mado-proposal-retriever
+          objectType: secret
+        - |
+          objectName: mado-secret-key
+          objectType: secret
+  secretObjects:
+    - secretName: matrix-kv-synced
+      type: Opaque
+      data:
+        - objectName: azure-openai-api-key
+          key: AZURE_OPENAI_API_KEY
+        - objectName: azure-openai-endpoint
+          key: AZURE_OPENAI_ENDPOINT
+        - objectName: azure-openai-api-version
+          key: AZURE_OPENAI_API_VERSION
+        - objectName: mado-agent-branching-model
+          key: MADO_AGENT_BRANCHING_MODEL
+        - objectName: mado-agent-cicd-model
+          key: MADO_AGENT_CICD_MODEL
+        - objectName: mado-agent-iac-model
+          key: MADO_AGENT_IAC_MODEL
+        - objectName: mado-agent-intent-model
+          key: MADO_AGENT_INTENT_MODEL
+        - objectName: mado-agent-network-model
+          key: MADO_AGENT_NETWORK_MODEL
+        - objectName: mado-agent-policy-model
+          key: MADO_AGENT_POLICY_MODEL
+        - objectName: mado-agent-proposal-model
+          key: MADO_AGENT_PROPOSAL_MODEL
+        - objectName: mado-agent-triage-model
+          key: MADO_AGENT_TRIAGE_MODEL
+        - objectName: mado-deploy-embed
+          key: MADO_DEPLOY_EMBED
+        - objectName: mado-deploy-heavy
+          key: MADO_DEPLOY_HEAVY
+        - objectName: mado-deploy-light
+          key: MADO_DEPLOY_LIGHT
+        - objectName: mado-embedding-provider
+          key: MADO_EMBEDDING_PROVIDER
+        - objectName: mado-llm-provider
+          key: MADO_LLM_PROVIDER
+        - objectName: mado-proposal-rag-top-k
+          key: MADO_PROPOSAL_RAG_TOP_K
+        - objectName: mado-proposal-retriever
+          key: MADO_PROPOSAL_RETRIEVER
+        - objectName: mado-secret-key
+          key: MADO_SECRET_KEY
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: matrix-migrate
+  namespace: matrix
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: matrixacro1.azurecr.io/matrix-backend:v1
+          command: ["alembic", "upgrade", "head"]
+          # No envFrom here on purpose - a schema migration doesn't touch encrypted
+          # columns or call the LLM, so it doesn't need any of the Key Vault secrets.
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/mado.db"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: matrix-backend-data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: matrix
+  labels:
+    app: backend
+spec:
+  # SQLite on a ReadWriteOnce disk = exactly one writer. Do not raise this
+  # until DATABASE_URL points at Postgres.
+  replicas: 1
+  strategy:
+    type: Recreate     # avoid two pods racing to attach the same PVC during a rollout
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        azure.workload.identity/use: "true"   # required - injects the token volume + env vars
+    spec:
+      serviceAccountName: matrix-workload-sa
+      containers:
+        - name: backend-api
+          image: matrixacro1.azurecr.io/matrix-backend:v1
+          ports:
+            - containerPort: 8000     # matches the Dockerfile's EXPOSE / uvicorn --port
+          envFrom:
+            - secretRef:
+                name: matrix-kv-synced   # populated by the CSI driver's secretObjects sync
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/mado.db"
+          resources:
+            requests: { cpu: "200m", memory: "512Mi" }
+            limits: { memory: "1Gi" }
+          volumeMounts:
+            - name: data
+              mountPath: /data                # whole PVC as a directory, not subPath onto one file
+            - name: secrets-store
+              mountPath: /mnt/secrets-store    # unused by the app directly, but mounting THIS
+              readOnly: true                   # is what triggers the secretObjects sync above
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: matrix-backend-data
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: matrix-kv
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: matrix
+spec:
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: ClusterIP

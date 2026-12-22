@@ -1,0 +1,63 @@
+# Matrix Agentic DevOps · backend · pip-installable dependencies
+# ─────────────────────────────────────────────────────────────────────────
+# Source of truth is pyproject.toml. This file mirrors it for teams that
+# prefer the classic `pip install -r requirements.txt` flow.
+#
+# Install:
+#   python -m pip install -r requirements.txt
+#
+# After install, apply DB migrations once:
+#   python -m alembic upgrade head
+# ─────────────────────────────────────────────────────────────────────────
+
+# ─── LLM SDKs (provider routed by MADO_LLM_PROVIDER) ──────────────────
+openai>=1.50.0
+anthropic>=0.40.0
+
+# ─── Config + types ───────────────────────────────────────────────────
+pydantic>=2.9
+pydantic-settings>=2.6
+
+# ─── Logging ──────────────────────────────────────────────────────────
+structlog>=24.4
+
+# ─── HTTP layer ───────────────────────────────────────────────────────
+fastapi>=0.115
+uvicorn[standard]>=0.32
+httpx>=0.27
+
+# ─── Stencil catalog (YAML) + RAG corpus loaders ──────────────────────
+pyyaml>=6.0
+python-docx>=1.1
+pypdf>=5.0
+
+# ─── Session persistence (SQLAlchemy 2.0 + Alembic) ───────────────────
+# SQLite is in stdlib; psycopg adds Postgres support for prod.
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.2
+
+# ─── Secrets at rest ──────────────────────────────────────────────────
+# Fernet encryption for cloud_connections + git_provider_configs.
+# See backend/matrix_mado/core/secrets.py.
+cryptography>=42.0
+
+# ─── Azure SDK (live cloud connect + inventory scan) ──────────────────
+# Required when MADO_CLOUD_SCAN_MODE=live (now the default — see
+# settings.py). The probe + scanner import these lazily so a missing
+# install only surfaces when the user clicks Test on a connection.
+azure-identity>=1.19
+azure-core>=1.32
+azure-mgmt-subscription>=3.1
+azure-mgmt-resource>=23.1
+azure-mgmt-network>=27.0
+azure-mgmt-compute>=33.0
+azure-mgmt-storage>=22.0
+azure-mgmt-containerservice>=33.0
+azure-mgmt-sql>=3.0
+azure-mgmt-keyvault>=11.0
+azure-mgmt-cosmosdb>=9.7
+
+# ─── AWS SDK (live cloud connect for AWS connections) ─────────────────
+boto3>=1.35
+botocore>=1.35

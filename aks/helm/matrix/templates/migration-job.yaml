@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # A Job's spec is immutable - reusing the same name on a second `helm upgrade`
+  # would fail. Suffix with the release revision so every upgrade gets a fresh Job.
+  name: {{ include "matrix.fullname" . }}-migrate-{{ .Release.Revision }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "matrix.labels" . | nindent 4 }}
+  annotations:
+    # Runs to completion BEFORE Helm applies the Deployments below - this is what
+    # guarantees the schema exists before the backend ever starts.
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        {{- include "matrix.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.registry }}/{{ .Values.image.backendRepository }}:{{ .Values.image.tag }}"
+          command: ["alembic", "upgrade", "head"]
+          # No Key Vault / envFrom here on purpose - a schema migration doesn't touch
+          # encrypted columns or call the LLM, so it doesn't need those secrets at all.
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/mado.db"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "matrix.fullname" . }}-backend-data
