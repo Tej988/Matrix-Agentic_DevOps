@@ -11,31 +11,92 @@
 
 ---
 
+<p align="center">
+  <img src="media/screenshots/03-architecture-studio.png" alt="Matrix Architecture Studio: a hub-spoke Azure landing zone on the canvas with live compliance, security, cost and risk scores" width="100%">
+</p>
+<p align="center"><em>One canvas, every artifact: draw the landing zone, and Matrix scores its compliance, security, cost and DR readiness live.</em></p>
+
+---
+
 ## 🎥 Watch it work
 
-A full code-quality pass, end to end — architecture rules, Terraform-string rules, and the `Fix with AI` loop — on a real generated stack.
+**[▶ Watch the 60-second demo](media/matrix-code-quality-demo.mp4)**: a pull request goes through 8 analysis engines, gets one quality score, and is held until the critical finding is fixed.
 
-**[▶ Watch the demo video](media/matrix-code-quality-demo.mp4)** *(click → GitHub plays it inline)*
+---
+
+## How it works: brief in, governed cloud out
+
+```mermaid
+flowchart LR
+    A["💬 Business brief<br/>(plain English)"] --> B["🧠 AI Architect<br/>drafts the plan"]
+    B --> C["🗺️ Architecture canvas<br/>landing zone design"]
+    C --> D["🛡️ Governance<br/>ISO · PCI · NIST · CIS"]
+    C --> E["🏗️ Terraform<br/>multi-env IaC"]
+    C --> F["💰 Cost model<br/>5-year TCO"]
+    C --> G["📄 Docs<br/>exec brief + runbooks"]
+    D --> H["🔁 CI/CD pipelines<br/>with quality gates"]
+    E --> H
+    H --> I{"✅ Human approval<br/>Inbox"}
+    I -->|approved| J["☁️ Deployed to<br/>Azure / AWS"]
+    I -->|denied| C
+```
+
+Every box above is generated from the **same canvas**, so what you see, what gets reviewed, and what gets deployed never drift apart.
+
+---
+
+## 🖼️ Product tour
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/01-landing.png" alt="Matrix sign-in page">
+      <p><b>1 · Sign in.</b> One workspace for building and operating cloud platforms, with enterprise SSO, RBAC and audit logs.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/02-build-operate.png" alt="Choose Build or Operate mode">
+      <p><b>2 · Pick a journey.</b> <i>Build</i> designs new platforms; <i>Operate</i> runs AI agents against live infrastructure and incidents.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/03-architecture-studio.png" alt="Architecture Studio canvas">
+      <p><b>3 · Design on the canvas.</b> ~150 Azure / AWS / GCP stencils, CAF templates, and live scores for compliance, security, cost and risk.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/04-infra-studio.png" alt="Infra Studio">
+      <p><b>4 · Generate Terraform.</b> The canvas becomes modular, multi-environment Terraform you can push to Git or deploy.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/05-governance.png" alt="Governance dashboard">
+      <p><b>5 · Govern.</b> Enable ISO 27001, PCI-DSS, SOC 2 or CAF and get real policy Terraform, with posture scored per framework.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/06-pipeline-studio.png" alt="Pipeline Studio">
+      <p><b>6 · Ship pipelines.</b> CI/CD templates with security gates and human approval for GitHub, Azure DevOps, GitLab, Jenkins and Bitbucket.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/07-code-quality.png" alt="Code Quality Center">
+      <p><b>7 · Gate quality.</b> IaC and pipeline scans roll up into one score; AI proposes the fix and the Inbox approves it.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/screenshots/08-cost.png" alt="Cost Optimization">
+      <p><b>8 · Know the bill.</b> Monthly, annual and 5-year TCO from the canvas, plus FinOps savings you can apply as a GitOps PR.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## The problem
 
-Platform teams spend weeks turning a one-paragraph business brief into something a cloud will actually run: an architecture, a governance posture, Terraform, CI/CD, a cost model, and documentation a steering committee will sign off on. Most of that work is translation, not judgment — and every hand-off is a place drift creeps in between what was designed, what was reviewed, and what actually got deployed.
+Platform teams spend weeks turning a one-paragraph business brief into something a cloud will actually run: an architecture, a governance posture, Terraform, CI/CD, a cost model, and documentation a steering committee will sign off on. Most of that work is translation, not judgment, and every hand-off is a place where drift creeps in between what was designed, what was reviewed, and what actually got deployed.
 
-**Matrix collapses that pipeline into one system where a single canvas is the source of truth for everything downstream.**
-
-## How it works — 8 stages, one source of truth
-
-```text
-1. Business Intent  →  2. AI Analysis & Architecture  →  3. Landing Zone Design
-       ↓                         ↓                              ↓
-4. Governance & Security  →  5. IaC Generation (Terraform)  →  6. CI/CD Pipelines
-       ↓                         ↓                              ↓
-                  7. Cost Estimation  →  8. Documentation (Auto)
-```
-
-Every stage emits **real artifacts**, not mockups: Microsoft Policy initiative GUIDs, AWS Config conformance packs, OIDC-federated pipelines, branded PDF briefs — generated fresh from the canvas on every render, for **Azure + AWS today, GCP next.**
+**Matrix collapses that pipeline into one system where a single canvas is the source of truth for everything downstream.** Every stage emits real artifacts, not mockups: Microsoft Policy initiative GUIDs, AWS Config conformance packs, OIDC-federated pipelines and branded PDF briefs, for **Azure and AWS today, GCP next.**
 
 ---
 
@@ -131,7 +192,7 @@ Open <http://localhost:5173/>.
 ### Smoke test
 
 ```bash
-curl http://localhost:8000/api/agents/health
+curl -I http://localhost:8000/docs       # FastAPI's interactive API docs
 curl http://localhost:5173/        # 200 + the SPA shell
 ```
 
